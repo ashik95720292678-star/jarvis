@@ -100,7 +100,7 @@ class ModelEditActivity : AppCompatActivity() {
         ui.apiKeyLayout.error = null
         ui.name.error = null
         val url = if (preset.needsKey) preset.defaultBaseUrl else ui.baseUrl.text.toString().trim().ifBlank { preset.defaultBaseUrl }
-        if (!Endpoints.secure(url)) {
+        if (!Endpoints.allowed(url)) {
             ui.baseUrlLayout.error = "Use an HTTPS address with a trusted certificate."
             return null
         }

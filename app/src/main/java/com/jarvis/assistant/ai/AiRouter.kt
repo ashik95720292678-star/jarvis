@@ -46,8 +46,8 @@ class AiRouter(
 
     override fun ready(profile: ModelProfile, hasAlternative: Boolean, status: (String) -> Unit): Boolean {
         if (profile.runtimeClient != null) return builtinReady(hasAlternative, status)
-        if (settings.aiMode == AiMode.OFFLINE || !Endpoints.secure(profile.toConfig().baseUrl)) {
-            status("This model needs a trusted HTTPS address and an online mode.")
+        if (settings.aiMode == AiMode.OFFLINE || !Endpoints.allowed(profile.toConfig().baseUrl)) {
+            status("Use HTTPS or this phone's localhost address, and select Auto or Online mode.")
             return false
         }
         if (!Endpoints.isLoopback(profile.baseUrl)) return true

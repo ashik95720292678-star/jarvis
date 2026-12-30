@@ -16,6 +16,14 @@ object Endpoints {
         return u.isHttps && u.username.isEmpty() && u.password.isEmpty() && u.query == null && u.fragment == null
     }
 
+    /** Allows trusted HTTPS endpoints and plain HTTP only on this phone's loopback. */
+    fun allowed(url: String): Boolean {
+        val u = url.toHttpUrlOrNull() ?: return false
+        val clean = u.username.isEmpty() && u.password.isEmpty() &&
+            u.query == null && u.fragment == null
+        return clean && (u.isHttps || (u.scheme == "http" && isLoopback(url)))
+    }
+
     fun credentialOrigin(url: String): String? {
         val u = url.toHttpUrlOrNull() ?: return null
         return "${u.scheme}://${u.host}:${u.port}"
