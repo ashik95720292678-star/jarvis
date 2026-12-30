@@ -26,10 +26,10 @@ val PROVIDERS = listOf(
     ProviderPreset("openai", "OpenAI", ApiKind.OPENAI_COMPATIBLE, "https://api.openai.com/v1", "gpt-5", true),
     ProviderPreset("lmstudio", "LM Studio (local)", ApiKind.OPENAI_COMPATIBLE, "https://192.168.1.100:1234/v1", "local-model", false),
     ProviderPreset("ollama", "Ollama (local)", ApiKind.OPENAI_COMPATIBLE, "https://192.168.1.100:11434/v1", "qwen2.5:14b", false),
-    ProviderPreset("openrouter", "OpenRouter", ApiKind.OPENAI_COMPATIBLE, "https://openrouter.ai/api/v1", "anthropic/claude-opus-5-5", true),
+    ProviderPreset("openrouter", "OpenRouter Free AI", ApiKind.OPENAI_COMPATIBLE, "https://openrouter.ai/api/v1", "openrouter/free", true),
     // "auto": Jarvis picks the newest supported Gemini model for the key (see GeminiModels); a model ID can still be typed.
     ProviderPreset("gemini", "Google Gemini", ApiKind.OPENAI_COMPATIBLE, "https://generativelanguage.googleapis.com/v1beta/openai", "auto", true),
-    ProviderPreset("groq", "Groq", ApiKind.OPENAI_COMPATIBLE, "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile", true),
+    ProviderPreset("groq", "Groq Free AI", ApiKind.OPENAI_COMPATIBLE, "https://api.groq.com/openai/v1", "openai/gpt-oss-20b", true),
     ProviderPreset("custom", "Custom (OpenAI-compatible)", ApiKind.OPENAI_COMPATIBLE, "https://localhost:8080/v1", "", false),
 )
 
@@ -151,6 +151,11 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("onboarded", v).apply()
 
     // ---- Models ----
+
+    /** Restrict cloud routing to providers with a no-cost tier; paid providers are skipped by AUTO/ONLINE. */
+    var freeAiOnly: Boolean
+        get() = prefs.getBoolean("free_ai_only", true)
+        set(v) = prefs.edit().putBoolean("free_ai_only", v).apply()
 
     /** Try the next saved model if the primary one fails mid-task. */
     var fallbackEnabled: Boolean
