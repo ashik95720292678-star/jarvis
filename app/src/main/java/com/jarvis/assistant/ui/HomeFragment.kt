@@ -59,6 +59,17 @@ class HomeFragment : Fragment() {
             val needsPermissions = Setup.remaining(requireContext()).any { it.required }
             (activity as? MainActivity)?.goTo(if (needsModel && !needsPermissions) R.id.nav_models else R.id.nav_settings)
         }
+        // Staggered entrance makes the home dashboard feel alive without delaying controls.
+        listOf(ui.creditsPill, ui.reactor, ui.statusLabel, ui.statusText, ui.powerButton,
+            ui.commandInput, ui.talkButton, ui.sendButton, ui.routinesButton, ui.historyButton).forEachIndexed { index, view ->
+            view.alpha = 0f
+            view.translationY = 18f
+            view.animate().alpha(1f).translationY(0f).setStartDelay(index * 38L).setDuration(360L).start()
+        }
+        ui.reactor.scaleX = .88f
+        ui.reactor.scaleY = .88f
+        ui.reactor.animate().scaleX(1f).scaleY(1f).setStartDelay(100L).setDuration(700L)
+            .setInterpolator(android.view.animation.OvershootInterpolator(.8f)).start()
         return ui.root
     }
 
