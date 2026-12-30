@@ -19,7 +19,18 @@ async function init() {
   await db.query(`
     CREATE TABLE IF NOT EXISTS jarvis_signing_keys(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton), private_pem text NOT NULL, public_pem text NOT NULL);
     CREATE TABLE IF NOT EXISTS jarvis_credits(device_id varchar(128) PRIMARY KEY, credit_day date NOT NULL, credits integer NOT NULL CHECK(credits >= 0));
-    CREATE TABLE IF NOT EXISTS jarvis_license_keys(key_hash char(64) PRIMARY KEY, created_at timestamptz NOT NULL, expires_at timestamptz NOT NULL, bound_device varchar(128), used_at timestamptz);
+    CREATE TABLE IF NOT EXISTS jarvis_license_keys(key_hash char(64) PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL, bound_device varchar(128), used_at timestamptz);
+  `);
+  // Migrate the earlier portal schema without discarding existing keys.
+  await db.query(`
+    ALTER TABLE jarvis_license_keys ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
+    ALTER TABLE jarvis_license_keys ADD COLUMN IF NOT EXISTS bound_device varchar(128);
+    ALTER TABLE jarvis_license_keys ADD COLUMN IF NOT EXISTS used_at timestamptz;
+    DO $ BEGIN
+      IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='jarvis_license_keys' AND column_name='device_id') THEN
+        EXECUTE 'UPDATE jarvis_license_keys SET bound_device=COALESCE(bound_device, device_id)';
+      END IF;
+    END $;
   `);
   let r = await db.query("SELECT private_pem,public_pem FROM jarvis_signing_keys WHERE singleton=true");
   if (!r.rowCount) {
