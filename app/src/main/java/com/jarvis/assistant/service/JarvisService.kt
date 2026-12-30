@@ -28,6 +28,7 @@ import com.jarvis.assistant.R
 import com.jarvis.assistant.accessibility.JarvisAccessibilityService
 import com.jarvis.assistant.apps.YouTubeAction
 import com.jarvis.assistant.Settings
+import com.jarvis.assistant.LicenseStore
 import com.jarvis.assistant.agent.AgentHost
 import com.jarvis.assistant.agent.PhoneAgent
 import com.jarvis.assistant.agent.Llm
@@ -942,7 +943,10 @@ class JarvisService : Service() {
 
         worker.execute {
             val result = try {
-                if (phoneAction) {
+                val credit = LicenseStore.consume(this)
+                if (!credit.allowed) {
+                    AgentResult(false, credit.message ?: "Daily credits unavailable.")
+                } else if (phoneAction) {
                     withUi(true, AgentResult(false, "I'm still finishing the previous task. Please try again in a moment.")) {
                         if (!waitForUnlock(id)) return@withUi AgentResult(false, UNLOCK_PROMPT)
                         // Tapping through apps doesn't count as using the phone, so without this the screen timed out
