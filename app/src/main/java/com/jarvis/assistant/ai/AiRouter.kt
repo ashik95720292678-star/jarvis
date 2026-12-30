@@ -58,7 +58,7 @@ class AiRouter(
     }
 
     override fun memoryContext(task: String, profile: ModelProfile): String = try {
-        memory()?.promptContext(task, local = false, settings.shareMemoryWithCloud).orEmpty()
+        memory()?.promptContext(task, false, settings.shareMemoryWithCloud).orEmpty()
     } catch (_: RuntimeException) {
         ""
     }
