@@ -10,7 +10,6 @@ permissions:
   contents: read
 
 env:
-  LLAMA_CPP_REF: b12099
 
 # Queue newer commits instead of cancelling an active APK build.
 concurrency:
@@ -31,37 +30,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Cache sherpa-onnx
-        uses: actions/cache@v4
-        with:
-          path: app/libs/*.aar
-          key: sherpa-onnx-${{ hashFiles('app/build.gradle.kts') }}
-
-      - name: Restore on-device model runtimes
-        id: llama-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: app/src/main/jniLibs/*/libllama_server.so
-          key: llama-server-three-abis-${{ env.LLAMA_CPP_REF }}-${{ hashFiles('scripts/build-llama-android.sh') }}
-
-      - name: Build on-device model runtimes
-        id: llama-build
-        if: steps.llama-cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        run: bash scripts/build-llama-android.sh
-
-      - name: Cache completed native builds
-        if: steps.llama-build.outcome == 'success'
-        uses: actions/cache/save@v4
-        with:
-          path: app/src/main/jniLibs/*/libllama_server.so
-          key: ${{ steps.llama-cache.outputs.cache-primary-key }}
-
       # Package the installable APK artifact. This workflow intentionally skips test and lint jobs.
       - name: Build debug APK
         run: |
           ./gradlew assembleDebug
-          python3 scripts/check-apk-abis.py debug
 
       - uses: actions/upload-artifact@v4
         with:
