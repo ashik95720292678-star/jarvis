@@ -128,7 +128,6 @@ class HomeFragment : Fragment() {
         // Get out of the way so the agent can use the phone.
         if (startJarvis(JarvisService.ACTION_RUN, task)) {
             ui.commandInput.setText("")
-            requireActivity().moveTaskToBack(true)
         }
     }
 
