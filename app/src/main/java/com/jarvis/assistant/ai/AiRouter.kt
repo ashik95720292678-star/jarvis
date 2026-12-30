@@ -21,7 +21,11 @@ class AiRouter(
     private val runtime: EmbeddedRuntime? = null,
 ) : ModelGate {
     private val breaker = CircuitBreaker(SystemClock::elapsedRealtime)
-    private val startingInBackground = AtomicBoolean(false)\n\n    private companion object { val FREE_CLOUD_PROVIDERS = setOf("openrouter", "groq") }
+    private val startingInBackground = AtomicBoolean(false)
+
+    private companion object {
+        val FREE_CLOUD_PROVIDERS = setOf("openrouter", "groq")
+    }
 
     /** The model server that ships inside the app, as a profile. It is tried before the user's own local profiles. */
     private fun builtin(): ModelProfile? {
