@@ -10,6 +10,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.jarvis.assistant.CrashReporter
+import com.jarvis.assistant.LicenseStore
 import com.jarvis.assistant.R
 import com.jarvis.assistant.Settings
 import com.jarvis.assistant.memory.MemoryActivity
@@ -113,6 +114,7 @@ class HomeFragment : Fragment() {
 
         val primary = settings.primary()
         ui.modelPill.text = primary?.name ?: getString(R.string.add_a_model)
+        ui.creditsPill.text = if (LicenseStore.plan(ctx) == "admin") "UNLIMITED" else "500 / DAY"
 
         val missing = Setup.remaining(ctx).filter { it.required }.map { getString(it.title).lowercase() } +
             (if (primary == null) listOf(getString(R.string.setup_needs_model)) else emptyList())
