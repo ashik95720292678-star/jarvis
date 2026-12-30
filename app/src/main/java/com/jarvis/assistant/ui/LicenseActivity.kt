@@ -9,6 +9,8 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.OvershootInterpolator
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -139,6 +141,16 @@ class LicenseActivity : AppCompatActivity() {
             marginEnd = dp(16)
         }
         root.addView(admin, adminParams)
+        ObjectAnimator.ofPropertyValuesHolder(
+            admin,
+            android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.055f),
+            android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.055f),
+        ).apply {
+            duration = 1050L
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            start()
+        }
         admin.setOnTouchListener { view, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
