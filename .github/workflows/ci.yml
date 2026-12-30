@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, master, local-http-loopback]
+    branches: [main, master, local-http-loopback, ultimate-hindi-agent-foundation]
   pull_request:
   workflow_dispatch:
 
