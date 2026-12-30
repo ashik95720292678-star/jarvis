@@ -32,7 +32,7 @@ class CircuitBreaker(
     }
 }
 
-/** Stops the app from spamming start requests at Termux: one per [cooldownMs], at most [maxStarts] per [windowMs]. */
+/** Stops the app from spamming start requests to Termux: one per [cooldownMs], at most [maxStarts] per [windowMs]. */
 class StartThrottle(
     private val now: () -> Long,
     private val cooldownMs: Long = 20_000L,
@@ -100,12 +100,14 @@ object RoutePolicy {
         val ordered = when (mode) {
             AiMode.OFFLINE -> local
             AiMode.ONLINE -> if (online) cloud + local else local.ifEmpty { cloud }
-            // Online, your cloud model answers everything, as in the first versions; the on-device model is the fallback.
-            // Sending short questions to it first made Jarvis load a 1 GB model on the phone and answer slower and worse.
+            // Online, your cloud model answers everything; the on-device model is the fallback.
             AiMode.AUTO -> if (!online) local.ifEmpty { cloud } else cloud + local
         }
-        if (breaker == null) return ordered
-        // A tripped breaker only demotes a provider. If everything is tripped, all of them are still tried.
+        val taskOrdered = if (kind == TaskKind.AGENT && online && mode != AiMode.OFFLINE) {
+            cloud.filter { it.agentPreferred } + cloud.filterNot { it.agentPreferred } + local
+        } else ordered
+        if (breaker == null) return taskOrdered
+        // A tripped breaker only demotes a provider. If everything is tripped, all are still tried.
         return taskOrdered.filterNot { breaker.isOpen(it.id) } + taskOrdered.filter { breaker.isOpen(it.id) }
     }
 }
