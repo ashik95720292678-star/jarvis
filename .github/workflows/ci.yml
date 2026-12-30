@@ -9,8 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-
 # Queue newer commits instead of cancelling an active APK build.
 concurrency:
   group: ci-${{ github.ref }}
