@@ -38,7 +38,7 @@ class AiRouter(
         if (settings.aiMode == AiMode.OFFLINE) return listOfNotNull(embedded)
         val saved = settings.modelsInOrder()
             .filter { it.id != RuntimeConfig.BUILTIN_PROFILE_ID }
-            .filter { !settings.freeAiOnly || it.providerId in FREE_CLOUD_PROVIDERS }
+            .filter { !settings.freeAiOnly || it.providerId in FREE_CLOUD_PROVIDERS || Endpoints.isLocal(it.baseUrl) }
             .map { profile ->
                 // These aliases are explicitly free-only routes, not a paid model fallback.
                 when (profile.providerId) {
