@@ -1,0 +1,3 @@
+# JARVIS License API
+Private Railway backend. Routes: GET /health, GET /v1/public-key, POST /v1/session, POST /v1/activate, POST /v1/consume.
+Free tier: 500 credits per UTC day, no rollover. One chat consumes 10 credits. Admin token has unlimited app credits. Ed25519 private key is generated once and persisted in PostgreSQL; only the public key is exposed. Set DATABASE_URL to the Postgres service reference and ADMIN_LICENSE_KEY as a private Railway variable. Never commit either secret or put the admin key in the APK. The Android app must pin the public key and verify signed tokens before trusting admin status.
