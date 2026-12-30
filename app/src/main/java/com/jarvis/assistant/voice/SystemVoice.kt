@@ -57,7 +57,14 @@ class SystemVoice(context: Context) : VoiceEngine {
             if (!ready) { playbackFailed = true; onDone(); return@post }
             locale?.takeIf { it != appliedLocale }?.let { wanted ->
                 appliedLocale = wanted
-                if (tts.isLanguageAvailable(wanted) >= TextToSpeech.LANG_AVAILABLE) tts.language = wanted
+                if (tts.isLanguageAvailable(wanted) >= TextToSpeech.LANG_AVAILABLE) {
+                    val hindiVoices = tts.voices.orEmpty().filter { it.locale.language == wanted.language }
+                    val female = hindiVoices.firstOrNull {
+                        val n = it.name.lowercase()
+                        n.contains("female") || n.contains("woman") || n.contains("fem")
+                    }
+                    if (female != null) tts.voice = female else tts.language = wanted
+                }
             }
             val id = UUID.randomUUID().toString()
             pending[id] = onDone
