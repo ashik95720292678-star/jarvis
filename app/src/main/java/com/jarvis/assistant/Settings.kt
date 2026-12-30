@@ -313,6 +313,11 @@ class Settings(context: Context) {
         get() = prefs.getString("termux_script", DEFAULT_TERMUX_SCRIPT) ?: DEFAULT_TERMUX_SCRIPT
         set(v) = prefs.edit().putString("termux_script", v.ifBlank { DEFAULT_TERMUX_SCRIPT }).apply()
 
+    /** First-run spoken welcome, persisted across restarts. */
+    var firstGreetingPlayed: Boolean
+        get() = prefs.getBoolean("first_greeting_played", false)
+        set(v) = prefs.edit().putBoolean("first_greeting_played", v).apply()
+
     /** Local date (yyyy-MM-dd) of the last daily greeting. Kept across restarts so Jarvis greets once per day. */
     var lastGreetingDate: String?
         get() = prefs.getString("last_greeting_date", null)
