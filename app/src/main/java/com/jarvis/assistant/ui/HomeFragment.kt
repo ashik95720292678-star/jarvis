@@ -73,7 +73,8 @@ class HomeFragment : Fragment() {
         }
         // Staggered entrance makes the home dashboard feel alive without delaying controls.
         listOf(ui.creditsPill, ui.reactor, ui.statusLabel, ui.statusText, ui.powerButton,
-            ui.commandInput, ui.talkButton, ui.sendButton, ui.routinesButton, ui.historyButton).forEachIndexed { index, view ->
+            ui.commandInput, ui.talkButton, ui.sendButton, ui.studioCode, ui.studioGame,
+            ui.studioResearch, ui.studioWrite, ui.routinesButton, ui.historyButton).forEachIndexed { index, view ->
             view.alpha = 0f
             view.translationY = 18f
             view.animate().alpha(1f).translationY(0f).setStartDelay(index * 38L).setDuration(360L).start()
@@ -137,7 +138,7 @@ class HomeFragment : Fragment() {
 
         val primary = settings.primary()
         ui.modelPill.text = primary?.name ?: getString(R.string.add_a_model)
-        ui.creditsPill.text = if (LicenseStore.plan(ctx) == "admin") "UNLIMITED" else "500 / DAY"
+        ui.creditsPill.text = if (LicenseStore.plan(ctx) == "admin") "UNLIMITED" else "${LicenseStore.credits(ctx)} LEFT"
 
         val missing = Setup.remaining(ctx).filter { it.required }.map { getString(it.title).lowercase() } +
             (if (primary == null) listOf(getString(R.string.setup_needs_model)) else emptyList())
