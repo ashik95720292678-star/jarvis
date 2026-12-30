@@ -1,6 +1,6 @@
 package com.jarvis.assistant.ai
 
-data class Candidate(val id: String, val local: Boolean)
+data class Candidate(val id: String, val local: Boolean, val agentPreferred: Boolean = false)
 
 /**
  * Remembers which providers failed recently so Jarvis stops waiting on them. A failed provider is skipped for
@@ -106,6 +106,6 @@ object RoutePolicy {
         }
         if (breaker == null) return ordered
         // A tripped breaker only demotes a provider. If everything is tripped, all of them are still tried.
-        return ordered.filterNot { breaker.isOpen(it.id) } + ordered.filter { breaker.isOpen(it.id) }
+        return taskOrdered.filterNot { breaker.isOpen(it.id) } + taskOrdered.filter { breaker.isOpen(it.id) }
     }
 }
