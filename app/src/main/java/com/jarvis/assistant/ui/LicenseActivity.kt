@@ -202,17 +202,17 @@ class LicenseActivity : AppCompatActivity() {
         status.text = "सर्वर से सुरक्षित जाँच हो रही है…"
         Thread {
             try {
-                val body = JSONObject().put("key", key).put("deviceId", LicenseStore.deviceId(this))
+                val body = JSONObject().put("licenseKey", key).put("deviceId", LicenseStore.deviceId(this))
                     .toString().toRequestBody("application/json; charset=utf-8".toMediaType())
                 val req = Request.Builder()
-                    .url("https://jarvis-license-portal-production.up.railway.app/v1/redeem")
+                    .url("https://jarvis-license-portal-production.up.railway.app/v1/activate")
                     .post(body).build()
                 http.newCall(req).execute().use { res ->
                     val json = res.body?.string()?.let(::JSONObject) ?: JSONObject()
                     if (!res.isSuccessful) throw IOException(errorText(json.optString("error")))
                     val token = json.optString("token")
                     val plan = json.optString("plan", "normal")
-                    if (token.isBlank() || plan !in setOf("normal", "admin")) {
+                    if (token.isBlank() || plan !in setOf("free", "admin")) {
                         throw IOException("सर्वर ने मान्य लाइसेंस नहीं लौटाया।")
                     }
                     if (adminRequest && plan != "admin") throw IOException("यह Admin Key नहीं है।")
