@@ -61,7 +61,7 @@ class SystemVoice(context: Context) : VoiceEngine {
                     val hindiVoices = tts.voices.orEmpty().filter { it.locale.language == wanted.language }
                     val female = hindiVoices.firstOrNull {
                         val n = it.name.lowercase()
-                        n.contains("female") || n.contains("woman") || n.contains("fem")
+                        n.contains("female") || n.contains("woman") || n.contains("fem") || n.contains("hia")
                     }
                     if (female != null) tts.voice = female else tts.language = wanted
                 }
