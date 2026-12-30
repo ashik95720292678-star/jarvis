@@ -52,14 +52,10 @@ class ModelsFragment : Fragment() {
             row.card.alpha = 0f\n            row.card.translationY = 14f\n            row.card.animate().alpha(1f).translationY(0f).setStartDelay(index * 45L).setDuration(300L).start()\n            row.name.text = profile.name
             row.badge.text = profile.name.firstOrNull()?.uppercase() ?: "?"
             row.detail.text = "${profile.preset.label} · ${profile.model}"
-            row.primaryTag.visibility = if (isPrimary) View.VISIBLE else View.GONE
-            row.star.setIconResource(if (isPrimary) R.drawable.ic_star else R.drawable.ic_star_outline)
-            row.star.contentDescription = getString(if (isPrimary) R.string.primary_model else R.string.make_primary)
+            row.primaryTag.visibility = View.VISIBLE
+            row.primaryTag.setText(R.string.auto_route)
+            row.star.visibility = View.GONE
             row.card.strokeColor = ctx.color(if (isPrimary) R.color.accent else R.color.stroke)
-            row.star.setOnClickListener {
-                settings.primaryId = profile.id
-                render()
-            }
             row.card.setOnClickListener {
                 startActivity(Intent(ctx, ModelEditActivity::class.java).putExtra(ModelEditActivity.EXTRA_ID, profile.id))
             }
