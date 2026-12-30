@@ -35,6 +35,7 @@ class LicenseActivity : AppCompatActivity() {
     private lateinit var input: TextInputEditText
     private lateinit var field: TextInputLayout
     private lateinit var action: MaterialButton
+    private lateinit var freeButton: MaterialButton
     private lateinit var status: TextView
     private lateinit var progress: CircularProgressIndicator
     private lateinit var root: FrameLayout
@@ -98,7 +99,17 @@ class LicenseActivity : AppCompatActivity() {
             backgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(130, 184, 255))
             setOnClickListener { activate(input.text?.toString().orEmpty()) }
         }
-        content.addView(action, match(dp(56)).apply { bottomMargin = dp(10) })
+        content.addView(action, match(dp(56)).apply { bottomMargin = dp(8) })
+        freeButton = MaterialButton(this).apply {
+            text = "START FREE DAILY ACCESS"
+            isAllCaps = false
+            textSize = 13f
+            cornerRadius = dp(15)
+            setTextColor(Color.rgb(142, 219, 255))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(22, 43, 68))
+            setOnClickListener { startFreeSession() }
+        }
+        content.addView(freeButton, match(dp(50)).apply { bottomMargin = dp(8) })
         progress = CircularProgressIndicator(this).apply {
             isIndeterminate = true
             visibility = View.GONE
@@ -228,7 +239,7 @@ class LicenseActivity : AppCompatActivity() {
                         throw IOException("सर्वर ने मान्य लाइसेंस नहीं लौटाया।")
                     }
                     if (adminRequest && plan != "admin") throw IOException("यह Admin Key नहीं है।")
-                    LicenseStore.save(this, token, plan)
+                    LicenseStore.save(this, token, plan, json.optInt("credits", -1).takeIf { it >= 0 })
                     runOnUiThread {
                         status.text = if (plan == "admin") "ADMIN ACCESS ACTIVE · UNLIMITED" else "LICENSE ACTIVE · 24 HOURS"
                         startActivity(android.content.Intent(this, MainActivity::class.java).addFlags(
@@ -246,6 +257,34 @@ class LicenseActivity : AppCompatActivity() {
         }.apply { name = "jarvis-license-activation"; isDaemon = true }.start()
     }
 
+    private fun startFreeSession() {
+        setBusy(true)
+        status.text = "500 daily credits के साथ free session शुरू हो रहा है…"
+        Thread {
+            try {
+                val payload = JSONObject().put("deviceId", LicenseStore.deviceId(this)).toString()
+                    .toRequestBody("application/json; charset=utf-8".toMediaType())
+                val request = Request.Builder()
+                    .url("https://jarvis-license-portal-production.up.railway.app/v1/session")
+                    .post(payload).build()
+                http.newCall(request).execute().use { response ->
+                    val json = response.body?.string()?.let(::JSONObject) ?: JSONObject()
+                    if (!response.isSuccessful) throw IOException("Free session शुरू नहीं हो पाया।")
+                    LicenseStore.save(this, json.getString("token"), "free", json.optInt("credits", 500))
+                    runOnUiThread {
+                        status.text = "FREE ACCESS ACTIVE · 500 DAILY CREDITS"
+                        startActivity(android.content.Intent(this, MainActivity::class.java).addFlags(
+                            android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_NEW_TASK,
+                        ))
+                        finish()
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread { status.text = e.message ?: "Connection failed"; setBusy(false) }
+            }
+        }.apply { name = "jarvis-free-session"; isDaemon = true }.start()
+    }
+
     private fun errorText(code: String) = when (code) {
         "invalid_or_expired_key" -> "यह Key गलत है या इसकी 24 घंटे की अवधि समाप्त हो गई।"
         "key_already_bound_to_another_device" -> "यह License किसी दूसरे फोन से जुड़ा हुआ है।"
@@ -255,6 +294,7 @@ class LicenseActivity : AppCompatActivity() {
 
     private fun setBusy(b: Boolean) {
         action.isEnabled = !b
+        freeButton.isEnabled = !b
         input.isEnabled = !b
         progress.visibility = if (b) View.VISIBLE else View.GONE
         action.text = if (b) "VERIFYING…" else "ACTIVATE JARVIS"
