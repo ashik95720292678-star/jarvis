@@ -28,8 +28,9 @@ object LicenseStore {
     fun isActivated(c: Context) = token(c).isNotBlank()
 
     fun save(c: Context, token: String, plan: String, credits: Int? = null) {
-        prefs(c).edit().putString(TOKEN, token).putString(PLAN, plan)
-            .apply { if (credits != null) putInt(CREDITS, credits) }.apply()
+        val editor = prefs(c).edit().putString(TOKEN, token).putString(PLAN, plan)
+        if (credits != null) editor.putInt(CREDITS, credits)
+        editor.apply()
     }
 
     /** Charge the server-side daily allowance once for each model-backed task. */
