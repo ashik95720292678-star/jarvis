@@ -106,6 +106,10 @@ class SettingsFragment : Fragment() {
         runCatching {
             refreshers += AssistantSection.attach(requireContext(), settings, ui.scroll.getChildAt(0) as ViewGroup)
         }.onFailure { android.util.Log.e("Settings", "could not add the Assistant section", it) }
+        ui.root.alpha = 0f
+        ui.root.translationY = 16f
+        ui.root.animate().alpha(1f).translationY(0f).setDuration(420L)
+            .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
         return ui.root
     }
 
