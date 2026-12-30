@@ -224,7 +224,7 @@ class Settings(context: Context) {
      * cloud voice in [CLOUD_VOICES] ("openai", "gemini", "elevenlabs", "fish", "custom").
      */
     var voiceEngine: String
-        get() = prefs.getString("voice_engine", "kokoro")!!
+        get() = prefs.getString("voice_engine", "system")!!
         set(v) = prefs.edit().putString("voice_engine", v).apply()
 
     var kokoroSpeaker: Int
@@ -288,7 +288,7 @@ class Settings(context: Context) {
 
     /** "en" = offline English recognizer; "hi" = Google recognizer in Hindi (also understands Hinglish). */
     var speechLanguage: String
-        get() = prefs.getString("speech_lang", "en") ?: "en"
+        get() = prefs.getString("speech_lang", "hi") ?: "hi"
         set(v) = prefs.edit().putString("speech_lang", if (v == "hi") "hi" else "en").apply()
 
     /** Ask before placing calls or sending messages. */
