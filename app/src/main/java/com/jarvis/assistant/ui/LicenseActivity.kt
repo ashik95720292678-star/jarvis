@@ -27,7 +27,7 @@ class LicenseActivity:AppCompatActivity(){
  private lateinit var action:MaterialButton; private lateinit var status:TextView; private lateinit var progress:CircularProgressIndicator
  override fun onCreate(savedInstanceState:Bundle?){
   super.onCreate(savedInstanceState)
-  val root=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER_HORIZONTAL;setPadding(dp(26),dp(30),dp(26),dp(24));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(8,14,29),Color.rgb(20,27,48),Color.rgb(7,12,24)))}
+  val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER_HORIZONTAL;setPadding(dp(26),dp(30),dp(26),dp(24));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(8,14,29),Color.rgb(20,27,48),Color.rgb(7,12,24)))}
   val reactor=ArcReactorView(this).apply{mode=ArcReactorView.Mode.IDLE;animate=true}
   root.addView(reactor,LinearLayout.LayoutParams(dp(116),dp(116)).apply{bottomMargin=dp(22)})
   root.addView(TextView(this).apply{text="J.A.R.V.I.S";textSize=29f;letterSpacing=.18f;setTextColor(Color.WHITE);gravity=Gravity.CENTER;typeface=android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.BOLD)},match(WRAP).apply{bottomMargin=dp(7)})
