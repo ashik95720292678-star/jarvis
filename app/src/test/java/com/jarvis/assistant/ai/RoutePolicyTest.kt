@@ -8,7 +8,8 @@ import org.junit.Test
 class RoutePolicyTest {
     private val local = Candidate("qwen", true)
     private val cloudA = Candidate("groq", false)
-    private val cloudB = Candidate("gemini", false)\n    private val toolCloud = Candidate("openrouter", false, agentPreferred = true)
+    private val cloudB = Candidate("gemini", false)
+    private val toolCloud = Candidate("openrouter", false, agentPreferred = true)
     private val all = listOf(cloudA, local, cloudB)
 
     private fun ids(l: List<Candidate>) = l.map { it.id }
