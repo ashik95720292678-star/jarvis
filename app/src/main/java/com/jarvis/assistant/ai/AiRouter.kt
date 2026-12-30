@@ -20,7 +20,7 @@ class AiRouter(
     private val breaker = CircuitBreaker(SystemClock::elapsedRealtime)
 
     private companion object {
-        val FREE_CLOUD_PROVIDERS = setOf("openrouter", "groq")
+        val FREE_CLOUD_PROVIDERS = setOf("openrouter", "groq", "gemini")
     }
 
     override fun plan(task: String, kind: TaskKind): List<ModelProfile> {
