@@ -49,7 +49,10 @@ class ModelsFragment : Fragment() {
         for ((index, profile) in models.withIndex()) {
             val row = ItemModelBinding.inflate(layoutInflater, ui.list, true)
             val isPrimary = profile.id == primaryId
-            row.card.alpha = 0f\n            row.card.translationY = 14f\n            row.card.animate().alpha(1f).translationY(0f).setStartDelay(index * 45L).setDuration(300L).start()\n            row.name.text = profile.name
+            row.card.alpha = 0f
+            row.card.translationY = 14f
+            row.card.animate().alpha(1f).translationY(0f).setStartDelay(index * 45L).setDuration(300L).start()
+            row.name.text = profile.name
             row.badge.text = profile.name.firstOrNull()?.uppercase() ?: "?"
             row.detail.text = "${profile.preset.label} · ${profile.model}"
             row.primaryTag.visibility = View.VISIBLE
