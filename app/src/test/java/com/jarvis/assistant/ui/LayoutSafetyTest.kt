@@ -10,6 +10,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.jarvis.assistant.R
+import com.jarvis.assistant.LicenseStore
 import com.jarvis.assistant.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -40,6 +41,7 @@ class LayoutSafetyTest {
     fun mainScreenKeepsBottomBarAboveNavigationButtons() {
         ctx.getSharedPreferences("jarvis", Context.MODE_PRIVATE).edit().clear().commit()
         Settings(ctx).onboarded = true
+        LicenseStore.save(ctx, "test-admin-token", "admin")
         ActivityScenario.launch(MainActivity::class.java).use { s ->
             s.onActivity { a ->
                 val root = (a.findViewById<View>(android.R.id.content) as ViewGroup).getChildAt(0)
