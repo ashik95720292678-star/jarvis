@@ -283,8 +283,8 @@ class Settings(context: Context) {
 
     /** AUTO, ONLINE or OFFLINE. Controls which model answers; simple phone actions never use a model. */
     var aiMode: AiMode
-        get() = AiMode.parse(prefs.getString("ai_mode", null))
-        set(v) = prefs.edit().putString("ai_mode", v.name).apply()
+        get() = AiMode.ONLINE
+        set(@Suppress("UNUSED_PARAMETER") v) { prefs.edit().putString("ai_mode", AiMode.ONLINE.name).apply() }
 
     /** "en" = offline English recognizer; "hi" = Google recognizer in Hindi (also understands Hinglish). */
     var speechLanguage: String
