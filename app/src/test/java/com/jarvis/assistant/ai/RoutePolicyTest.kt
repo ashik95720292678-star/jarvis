@@ -9,6 +9,7 @@ class RoutePolicyTest {
     private val local = Candidate("qwen", true)
     private val cloudA = Candidate("groq", false)
     private val cloudB = Candidate("gemini", false)
+    private val toolCloud = Candidate("openrouter", false, agentPreferred = true)
     private val all = listOf(cloudA, local, cloudB)
 
     private fun ids(l: List<Candidate>) = l.map { it.id }
@@ -31,6 +32,12 @@ class RoutePolicyTest {
 
     @Test fun autoSendsPhoneAutomationToTheStrongerCloudModel() {
         assertEquals("groq", ids(RoutePolicy.order(all, AiMode.AUTO, true, TaskKind.AGENT, "send a message"))[0])
+    }
+
+    @Test fun phoneAgentPrefersToolCapableFreeRouter() {
+        val candidates = listOf(cloudA, toolCloud, local)
+        assertEquals(listOf("openrouter", "groq", "qwen"),
+            ids(RoutePolicy.order(candidates, AiMode.AUTO, true, TaskKind.AGENT, "open youtube")))
     }
 
     @Test fun autoAsksYourCloudModelFirstWhenOnline() {

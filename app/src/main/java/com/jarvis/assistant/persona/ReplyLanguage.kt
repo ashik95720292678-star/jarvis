@@ -3,17 +3,16 @@ package com.jarvis.assistant.persona
 import java.util.Locale
 
 /**
- * The language Jarvis answers in. Its voices speak English, so answers are always English: in Hindi mode only the
- * listening changes (Google's Hindi recognizer), never the reply. Models are told so explicitly, because a request,
- * a remembered note or the screen (Hindi video titles, say) containing Hindi otherwise makes them switch.
+ * Controls the language requested from the assistant. Hindi mode accepts Hindi and Hinglish input
+ * and asks the model to reply in natural Hindi using Devanagari script.
  */
 object ReplyLanguage {
 
     /** One line for the model, given with every request. [speechLanguage] is "en" or "hi" (see Settings). */
     fun instruction(speechLanguage: String): String =
         if (speechLanguage == "hi") {
-            "The user may speak Hindi or Hinglish. Understand it, but always answer in English, in Latin letters, " +
-                "because your voice speaks English only."
+            "समझो कि उपयोगकर्ता हिंदी या Hinglish में बात कर सकता है। स्वाभाविक, स्पष्ट और संक्षिप्त हिंदी में देवनागरी लिपि में जवाब दो। " +
+                "ज़रूरी तकनीकी नाम, ऐप के नाम और कमांड उनके प्रचलित रूप में रखो। केवल तभी अंग्रेज़ी में जवाब दो जब उपयोगकर्ता स्पष्ट रूप से अंग्रेज़ी माँगे।"
         } else {
             "Always answer in English, even when the request, the screen or earlier messages contain Hindi or another language."
         }

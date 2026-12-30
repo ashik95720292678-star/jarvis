@@ -10,6 +10,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.jarvis.assistant.CrashReporter
+import com.jarvis.assistant.LicenseStore
 import com.jarvis.assistant.R
 import com.jarvis.assistant.Settings
 import com.jarvis.assistant.memory.MemoryActivity
@@ -37,6 +38,18 @@ class HomeFragment : Fragment() {
             startActivity(Intent(requireContext(), MemoryActivity::class.java).putExtra(MemoryActivity.EXTRA_HISTORY, true))
         }
         ui.sendButton.setOnClickListener { runTypedCommand() }
+        ui.studioCode.setOnClickListener {
+            launchStudio("Act as my senior software engineer. Help me build a complete project. Start by proposing the architecture, files, implementation, and exact run steps. My idea: ")
+        }
+        ui.studioGame.setOnClickListener {
+            launchStudio("Act as a game designer and developer. Help me create a complete playable game with mechanics, levels, UI, assets plan, source code, and build/run steps. My game idea: ")
+        }
+        ui.studioResearch.setOnClickListener {
+            launchStudio("Research this topic carefully. Separate verified facts from uncertainty, compare reliable sources, and give me a practical report: ")
+        }
+        ui.studioWrite.setOnClickListener {
+            launchStudio("Help me create polished, complete writing. Ask only for essential missing details and produce a ready-to-use result: ")
+        }
         ui.commandInput.setOnEditorActionListener { _, id, _ ->
             if (id == EditorInfo.IME_ACTION_SEND) { runTypedCommand(); true } else false
         }
@@ -58,6 +71,18 @@ class HomeFragment : Fragment() {
             val needsPermissions = Setup.remaining(requireContext()).any { it.required }
             (activity as? MainActivity)?.goTo(if (needsModel && !needsPermissions) R.id.nav_models else R.id.nav_settings)
         }
+        // Staggered entrance makes the home dashboard feel alive without delaying controls.
+        listOf(ui.creditsPill, ui.reactor, ui.statusLabel, ui.statusText, ui.powerButton,
+            ui.commandInput, ui.talkButton, ui.sendButton, ui.studioCode, ui.studioGame,
+            ui.studioResearch, ui.studioWrite, ui.routinesButton, ui.historyButton).forEachIndexed { index, view ->
+            view.alpha = 0f
+            view.translationY = 18f
+            view.animate().alpha(1f).translationY(0f).setStartDelay(index * 38L).setDuration(360L).start()
+        }
+        ui.reactor.scaleX = .88f
+        ui.reactor.scaleY = .88f
+        ui.reactor.animate().scaleX(1f).scaleY(1f).setStartDelay(100L).setDuration(700L)
+            .setInterpolator(android.view.animation.OvershootInterpolator(.8f)).start()
         return ui.root
     }
 
@@ -113,11 +138,23 @@ class HomeFragment : Fragment() {
 
         val primary = settings.primary()
         ui.modelPill.text = primary?.name ?: getString(R.string.add_a_model)
+        ui.creditsPill.text = if (LicenseStore.plan(ctx) == "admin") "UNLIMITED" else "${LicenseStore.credits(ctx)} LEFT"
 
         val missing = Setup.remaining(ctx).filter { it.required }.map { getString(it.title).lowercase() } +
             (if (primary == null) listOf(getString(R.string.setup_needs_model)) else emptyList())
         ui.setupBanner.visibility = if (missing.isEmpty()) View.GONE else View.VISIBLE
         ui.setupBannerText.text = getString(R.string.setup_banner, missing.joinToString(", "))
+    }
+
+    private fun launchStudio(prefix: String) {
+        ui.commandInput.setText(prefix)
+        ui.commandInput.setSelection(ui.commandInput.text?.length ?: 0)
+        ui.commandInput.requestFocus()
+        val imm = requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+        imm.showSoftInput(ui.commandInput, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+        ui.commandInput.animate().scaleX(1.015f).scaleY(1.015f).setDuration(110L).withEndAction {
+            ui.commandInput.animate().scaleX(1f).scaleY(1f).setDuration(150L).start()
+        }.start()
     }
 
     private fun runTypedCommand() {
@@ -126,7 +163,6 @@ class HomeFragment : Fragment() {
         // Get out of the way so the agent can use the phone.
         if (startJarvis(JarvisService.ACTION_RUN, task)) {
             ui.commandInput.setText("")
-            requireActivity().moveTaskToBack(true)
         }
     }
 

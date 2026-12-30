@@ -14,6 +14,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.jarvis.assistant.ModelProfile
 import com.jarvis.assistant.R
+import com.jarvis.assistant.LicenseStore
 import com.jarvis.assistant.Settings
 import org.junit.Before
 import org.junit.Test
@@ -37,11 +38,14 @@ class ScreenshotTest {
         ctx.getSharedPreferences("jarvis", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
-    private fun withModels() = Settings(ctx).apply {
+    private fun withModels(): Settings {
+        LicenseStore.save(ctx, "test-admin-token", "admin")
+        return Settings(ctx).apply {
         onboarded = true
         saveProfile(ModelProfile(name = "Claude Opus", providerId = "anthropic", baseUrl = "https://api.anthropic.com", apiKey = "k", model = "claude-opus-5-5"))
         saveProfile(ModelProfile(name = "Home PC (LM Studio)", providerId = "lmstudio", baseUrl = "http://192.168.1.50:1234/v1", apiKey = "", model = "qwen3-14b"))
         saveProfile(ModelProfile(name = "GPT", providerId = "openai", baseUrl = "https://api.openai.com/v1", apiKey = "k", model = "gpt-5"))
+        }
     }
 
     @Test

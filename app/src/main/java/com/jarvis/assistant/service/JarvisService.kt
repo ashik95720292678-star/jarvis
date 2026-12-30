@@ -28,6 +28,7 @@ import com.jarvis.assistant.R
 import com.jarvis.assistant.accessibility.JarvisAccessibilityService
 import com.jarvis.assistant.apps.YouTubeAction
 import com.jarvis.assistant.Settings
+import com.jarvis.assistant.LicenseStore
 import com.jarvis.assistant.agent.AgentHost
 import com.jarvis.assistant.agent.PhoneAgent
 import com.jarvis.assistant.agent.Llm
@@ -266,13 +267,7 @@ class JarvisService : Service() {
     /** Wires up the on-device runtime: progress text, and the first-time model download (Wi-Fi unless you allowed mobile data). */
     private fun setupRuntime() {
         runtime.attach(this)
-        if (!settings.embeddedRuntimeEnabled) return
-        runtime.onStatus = { s -> main.post { onRuntimeStatus(s) } }
-        // The on-device model (about 1 GB) is fetched in the background only when it is the only brain Jarvis has. With
-        // a cloud model saved it is a fallback, downloaded from Settings when wanted.
-        if (runtime.isSupported() && settings.aiMode != AiMode.OFFLINE && !aiRouter.hasCloudModel()) {
-            runtime.startDownloadIfNeeded(settings.downloadModelOnMobile)
-        }
+        // Online-only build: never download or start an embedded/local model. Cloud routing is handled by AiRouter.
     }
 
     private fun onRuntimeStatus(s: EmbeddedRuntime.Status) {
@@ -459,7 +454,13 @@ class JarvisService : Service() {
     }
 
     /** What Jarvis says when woken and the user has not started speaking: the day's first greeting, otherwise "Yes?". */
-    private fun wakePrompt(): String = greeting.takeGreeting() ?: "Yes?"
+    private fun wakePrompt(): String {
+        if (!settings.firstGreetingPlayed) {
+            settings.firstGreetingPlayed = true
+            return "हाँ बॉस, बोलो।"
+        }
+        return greeting.takeGreeting() ?: "जी, बताइए।"
+    }
 
     /** Offline English recognition, unless the user chose Hindi/Hinglish (then Google's recognizer is used). */
     private val useOfflineAsr get() = voice.canTranscribe && settings.speechLanguage == "en"
@@ -942,7 +943,10 @@ class JarvisService : Service() {
 
         worker.execute {
             val result = try {
-                if (phoneAction) {
+                val credit = LicenseStore.consume(this)
+                if (!credit.allowed) {
+                    AgentResult(false, credit.message ?: "Daily credits unavailable.")
+                } else if (phoneAction) {
                     withUi(true, AgentResult(false, "I'm still finishing the previous task. Please try again in a moment.")) {
                         if (!waitForUnlock(id)) return@withUi AgentResult(false, UNLOCK_PROMPT)
                         // Tapping through apps doesn't count as using the phone, so without this the screen timed out

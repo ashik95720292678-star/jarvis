@@ -7,6 +7,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.jarvis.assistant.Settings
+import com.jarvis.assistant.LicenseStore
 import com.jarvis.assistant.memory.MemoryStore
 import com.jarvis.assistant.memory.TaskReplayDialog
 import org.junit.Assert.assertEquals
@@ -24,6 +25,7 @@ class TaskReplayTest {
     @Test fun stepsCanBeRevisitedAndRotationKeepsThePosition() {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         Settings(ctx).onboarded = true
+        LicenseStore.save(ctx, "test-admin-token", "admin")
         val store = MemoryStore.get(ctx)
         store.clearAll()
         val id = store.startTask("open maps", true)!!

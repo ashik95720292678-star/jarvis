@@ -38,6 +38,20 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/creditsPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_command"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="7dp"
+                android:textColor="@color/accent"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium"
+                android:text="500 LEFT"
+                tools:ignore="HardcodedText" />
+
+            <TextView
                 android:id="@+id/modelPill"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -50,9 +64,10 @@
                 android:paddingVertical="6dp"
                 android:textColor="@color/text_dim"
                 android:textSize="14sp"
+                android:visibility="gone"
                 app:drawableEndCompat="@drawable/ic_chevron"
                 app:drawableTint="@color/text_dim"
-                tools:text="Claude" />
+                tools:text="Auto AI" />
         </LinearLayout>
 
         <!-- Shown after a crash, so the user can send the report -->
@@ -266,6 +281,75 @@
                 app:icon="@drawable/ic_send"
                 tools:ignore="HardcodedText" />
         </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/ai_studio"
+            android:textColor="@color/text_dim"
+            android:textSize="12sp"
+            android:letterSpacing="0.12"
+            tools:ignore="HardcodedText" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:clipToPadding="false"
+            android:fillViewport="false"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/studioCode"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/studio_code"
+                    app:icon="@drawable/ic_code"
+                    app:iconGravity="textStart"
+                    app:cornerRadius="14dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/studioGame"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/studio_game"
+                    app:icon="@drawable/ic_bolt"
+                    app:iconGravity="textStart"
+                    app:cornerRadius="14dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/studioResearch"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/studio_research"
+                    app:icon="@drawable/ic_search"
+                    app:iconGravity="textStart"
+                    app:cornerRadius="14dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/studioWrite"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:text="@string/studio_write"
+                    app:icon="@drawable/ic_edit"
+                    app:iconGravity="textStart"
+                    app:cornerRadius="14dp" />
+            </LinearLayout>
+        </HorizontalScrollView>
 
         <Button
             android:id="@+id/routinesButton"

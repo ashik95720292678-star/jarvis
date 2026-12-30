@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.jarvis.assistant.R
+import com.jarvis.assistant.LicenseStore
 import com.jarvis.assistant.Settings
 import com.jarvis.assistant.ModelProfile
 import org.junit.Assert.assertEquals
@@ -31,13 +32,14 @@ class AppFlowTest {
     @Before
     fun setUp() {
         ctx.getSharedPreferences("jarvis", Context.MODE_PRIVATE).edit().clear().commit()
+        ctx.getSharedPreferences("jarvis_license", Context.MODE_PRIVATE).edit().clear().commit()
         settings = Settings(ctx)
     }
 
     @Test
-    fun firstLaunchOpensWalkthrough() {
+    fun firstLaunchRequiresLicenseActivation() {
         val activity = Robolectric.buildActivity(MainActivity::class.java).create().get()
-        assertEquals(OnboardingActivity::class.java.name, shadowOf(activity).nextStartedActivity.component?.className)
+        assertEquals(LicenseActivity::class.java.name, shadowOf(activity).nextStartedActivity.component?.className)
         assertTrue(activity.isFinishing)
     }
 
@@ -59,6 +61,7 @@ class AppFlowTest {
     @Test
     fun allPagesOpen() {
         settings.onboarded = true
+        LicenseStore.save(ctx, "test-admin-token", "admin")
         settings.saveProfile(ModelProfile(name = "Claude", providerId = "anthropic", baseUrl = "https://api.anthropic.com", apiKey = "k", model = "claude-opus-5-5"))
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
@@ -133,6 +136,7 @@ class AppFlowTest {
     @Test
     fun notificationIntentOpensRequestedTab() {
         settings.onboarded = true
+        LicenseStore.save(ctx, "test-admin-token", "admin")
         val intent = Intent(ctx, MainActivity::class.java).putExtra(MainActivity.EXTRA_TAB, R.id.nav_models)
         ActivityScenario.launch<MainActivity>(intent).use { scenario ->
             scenario.onActivity { a ->
