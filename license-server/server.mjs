@@ -1,7 +1,7 @@
 import http from "node:http";
 import {generateKeyPairSync,sign,verify,timingSafeEqual} from "node:crypto";
 import pg from "pg";
-const {Pool}=pg, PORT=Number(process.env.PORT||3000), ADMIN=process.env.ADMIN_LICENSE_KEY||"";
+const {Pool}=pg, PORT=Number(process.env.PORT||3000), ADMIN=process.env.ADMIN_LICENSE_KEY||process.env.ADMIN_PORTAL_SECRET||"";
 if(!process.env.DATABASE_URL||!ADMIN) throw new Error("DATABASE_URL and ADMIN_LICENSE_KEY are required");
 const db=new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:5});
 const DAY=500,COST=10,TOKEN_TTL=86400,rate=new Map(); let keys;
