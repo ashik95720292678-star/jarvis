@@ -33,7 +33,7 @@ class LicenseActivity:AppCompatActivity(){
   root.addView(TextView(this).apply{text="J.A.R.V.I.S";textSize=29f;letterSpacing=.18f;setTextColor(Color.WHITE);gravity=Gravity.CENTER;typeface=android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.BOLD)},match(WRAP).apply{bottomMargin=dp(7)})
   root.addView(TextView(this).apply{text="YOUR PERSONAL AI, READY TO ACTIVATE";textSize=10f;letterSpacing=.13f;setTextColor(Color.rgb(139,164,205));gravity=Gravity.CENTER},match(WRAP).apply{bottomMargin=dp(34)})
   field=TextInputLayout(this).apply{hint="License Key";boxBackgroundMode=TextInputLayout.BOX_BACKGROUND_OUTLINE;setBoxBackgroundColor(Color.TRANSPARENT);setBoxCornerRadii(dp(15).toFloat(),dp(15).toFloat(),dp(15).toFloat(),dp(15).toFloat());setBoxStrokeColor(Color.rgb(95,145,220))}
-  input=TextInputEditText(this).apply{singleLine=true;textSize=16f;setTextColor(Color.WHITE);hint="ASHIK-ADMIN-…";setPadding(dp(14),dp(16),dp(14),dp(16))}
+  input=TextInputEditText(this).apply{isSingleLine=true;textSize=16f;setTextColor(Color.WHITE);hint="ASHIK-ADMIN-…";setPadding(dp(14),dp(16),dp(14),dp(16))}
   field.addView(input);root.addView(field,match(WRAP).apply{bottomMargin=dp(14)})
   action=MaterialButton(this).apply{text="ACTIVATE JARVIS";isAllCaps=false;textSize=15f;cornerRadius=dp(15);setTextColor(Color.rgb(8,15,29));backgroundTintList=android.content.res.ColorStateList.valueOf(Color.rgb(130,184,255));setOnClickListener{activate()}}
   root.addView(action,match(dp(56)).apply{bottomMargin=dp(10)})
@@ -58,7 +58,7 @@ class LicenseActivity:AppCompatActivity(){
      LicenseStore.save(this,token,plan)
      runOnUiThread{status.text=if(plan=="admin")"ADMIN ACCESS ACTIVE · UNLIMITED" else "LICENSE ACTIVE · 24 HOURS";startActivity(android.content.Intent(this,MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_NEW_TASK));finish()}
     }
-   }catch(e:Exception){runOnUiThread{status.text=e.message?:"Activation failed";setBusy(false)}}
+   }catch(e:Exception){runOnUiThread{status.text=e.message?: "Activation failed";setBusy(false)}}
   }.apply{name="jarvis-license-activation";isDaemon=true}.start()
  }
  private fun errorText(code:String)=when(code){"invalid_or_expired_key"->"यह Key गलत है या इसकी 24 घंटे की अवधि समाप्त हो गई।";"key_already_bound_to_another_device"->"यह License किसी दूसरे फोन से जुड़ा हुआ है।";"invalid_request"->"Device पहचान मान्य नहीं है।";else->"License verify नहीं हुआ: $code"}
