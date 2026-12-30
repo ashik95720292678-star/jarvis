@@ -88,8 +88,9 @@ class Speaker(context: Context, private val offlineOnly: Boolean = false) {
         speakingWithKokoro = false
         speakingWithSystem = true
         measurable = false
-        // Replies are in English, so read them with an English voice whatever the phone's language is.
-        system.locale = java.util.Locale.forLanguageTag(ReplyLanguage.englishTag())
+        // Match Android TTS to the selected reply language. If Hindi is unavailable, keep the engine default.
+        system.locale = if (settings.speechLanguage == "hi") java.util.Locale.forLanguageTag("hi-IN")
+            else java.util.Locale.forLanguageTag(ReplyLanguage.englishTag())
         system.speak(text, onDone)
     }
 
