@@ -266,13 +266,7 @@ class JarvisService : Service() {
     /** Wires up the on-device runtime: progress text, and the first-time model download (Wi-Fi unless you allowed mobile data). */
     private fun setupRuntime() {
         runtime.attach(this)
-        if (!settings.embeddedRuntimeEnabled) return
-        runtime.onStatus = { s -> main.post { onRuntimeStatus(s) } }
-        // The on-device model (about 1 GB) is fetched in the background only when it is the only brain Jarvis has. With
-        // a cloud model saved it is a fallback, downloaded from Settings when wanted.
-        if (runtime.isSupported() && settings.aiMode != AiMode.OFFLINE && !aiRouter.hasCloudModel()) {
-            runtime.startDownloadIfNeeded(settings.downloadModelOnMobile)
-        }
+        // Online-only build: never download or start an embedded/local model. Cloud routing is handled by AiRouter.
     }
 
     private fun onRuntimeStatus(s: EmbeddedRuntime.Status) {
