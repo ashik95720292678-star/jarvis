@@ -38,6 +38,18 @@ class HomeFragment : Fragment() {
             startActivity(Intent(requireContext(), MemoryActivity::class.java).putExtra(MemoryActivity.EXTRA_HISTORY, true))
         }
         ui.sendButton.setOnClickListener { runTypedCommand() }
+        ui.studioCode.setOnClickListener {
+            launchStudio("Act as my senior software engineer. Help me build a complete project. Start by proposing the architecture, files, implementation, and exact run steps. My idea: ")
+        }
+        ui.studioGame.setOnClickListener {
+            launchStudio("Act as a game designer and developer. Help me create a complete playable game with mechanics, levels, UI, assets plan, source code, and build/run steps. My game idea: ")
+        }
+        ui.studioResearch.setOnClickListener {
+            launchStudio("Research this topic carefully. Separate verified facts from uncertainty, compare reliable sources, and give me a practical report: ")
+        }
+        ui.studioWrite.setOnClickListener {
+            launchStudio("Help me create polished, complete writing. Ask only for essential missing details and produce a ready-to-use result: ")
+        }
         ui.commandInput.setOnEditorActionListener { _, id, _ ->
             if (id == EditorInfo.IME_ACTION_SEND) { runTypedCommand(); true } else false
         }
@@ -131,6 +143,17 @@ class HomeFragment : Fragment() {
             (if (primary == null) listOf(getString(R.string.setup_needs_model)) else emptyList())
         ui.setupBanner.visibility = if (missing.isEmpty()) View.GONE else View.VISIBLE
         ui.setupBannerText.text = getString(R.string.setup_banner, missing.joinToString(", "))
+    }
+
+    private fun launchStudio(prefix: String) {
+        ui.commandInput.setText(prefix)
+        ui.commandInput.setSelection(ui.commandInput.text?.length ?: 0)
+        ui.commandInput.requestFocus()
+        val imm = requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+        imm.showSoftInput(ui.commandInput, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+        ui.commandInput.animate().scaleX(1.015f).scaleY(1.015f).setDuration(110L).withEndAction {
+            ui.commandInput.animate().scaleX(1f).scaleY(1f).setDuration(150L).start()
+        }.start()
     }
 
     private fun runTypedCommand() {
