@@ -21,7 +21,7 @@ class AiRouter(
     private val runtime: EmbeddedRuntime? = null,
 ) : ModelGate {
     private val breaker = CircuitBreaker(SystemClock::elapsedRealtime)
-    private val startingInBackground = AtomicBoolean(false)
+    private val startingInBackground = AtomicBoolean(false)\n\n    private companion object { val FREE_CLOUD_PROVIDERS = setOf("openrouter", "groq") }
 
     /** The model server that ships inside the app, as a profile. It is tried before the user's own local profiles. */
     private fun builtin(): ModelProfile? {
@@ -36,10 +36,21 @@ class AiRouter(
     override fun plan(task: String, kind: TaskKind): List<ModelProfile> {
         val embedded = builtin()
         if (settings.aiMode == AiMode.OFFLINE) return listOfNotNull(embedded)
-        val saved = settings.modelsInOrder().filter { it.id != RuntimeConfig.BUILTIN_PROFILE_ID }.let { if (settings.fallbackEnabled) it else it.take(1) }
+        val saved = settings.modelsInOrder()
+            .filter { it.id != RuntimeConfig.BUILTIN_PROFILE_ID }
+            .filter { !settings.freeAiOnly || it.providerId in FREE_CLOUD_PROVIDERS }
+            .map { profile ->
+                // These aliases are explicitly free-only routes, not a paid model fallback.
+                when (profile.providerId) {
+                    "openrouter" -> profile.copy(model = "openrouter/free")
+                    "groq" -> profile.copy(model = "openai/gpt-oss-20b")
+                    else -> profile
+                }
+            }
+            .let { if (settings.fallbackEnabled) it else it.take(1) }
         val all = listOfNotNull(embedded) + saved
         val byId = all.associateBy { it.id }
-        val candidates = all.map { Candidate(it.id, Endpoints.isLocal(it.baseUrl)) }
+        val candidates = all.map { Candidate(it.id, Endpoints.isLocal(it.baseUrl), agentPreferred = it.providerId == "openrouter") }
         val ordered = RoutePolicy.order(candidates, settings.aiMode, Connectivity.isOnline(context), kind, task, breaker)
         return ordered.mapNotNull { byId[it.id] }
     }
@@ -93,7 +104,7 @@ class AiRouter(
 
     /** True when a cloud model is saved, so the on-device model is only a fallback. */
     fun hasCloudModel(): Boolean =
-        settings.modelsInOrder().any { it.id != RuntimeConfig.BUILTIN_PROFILE_ID && !Endpoints.isLocal(it.baseUrl) }
+        settings.modelsInOrder().any { it.id != RuntimeConfig.BUILTIN_PROFILE_ID && !Endpoints.isLocal(it.baseUrl) && (!settings.freeAiOnly || it.providerId in FREE_CLOUD_PROVIDERS) }
 
     /** Whether the on-device model is the one that will answer first, so loading it ahead of time pays off. */
     fun localFirst(): Boolean = settings.aiMode == AiMode.OFFLINE || !Connectivity.isOnline(context) || !hasCloudModel()
