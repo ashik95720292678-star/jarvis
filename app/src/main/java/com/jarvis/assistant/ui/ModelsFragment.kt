@@ -23,6 +23,10 @@ class ModelsFragment : Fragment() {
         ui.addButton.setOnClickListener { startActivity(Intent(requireContext(), ModelEditActivity::class.java)) }
         ui.fallbackSwitch.isChecked = settings.fallbackEnabled
         ui.fallbackSwitch.setOnCheckedChangeListener { _, v -> settings.fallbackEnabled = v }
+        ui.root.alpha = 0f
+        ui.root.scaleX = .98f
+        ui.root.scaleY = .98f
+        ui.root.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(420L).start()
         return ui.root
     }
 
@@ -42,10 +46,10 @@ class ModelsFragment : Fragment() {
         val primaryId = settings.primaryId
         ui.list.removeAllViews()
         ui.empty.visibility = if (models.isEmpty()) View.VISIBLE else View.GONE
-        for (profile in models) {
+        for ((index, profile) in models.withIndex()) {
             val row = ItemModelBinding.inflate(layoutInflater, ui.list, true)
             val isPrimary = profile.id == primaryId
-            row.name.text = profile.name
+            row.card.alpha = 0f\n            row.card.translationY = 14f\n            row.card.animate().alpha(1f).translationY(0f).setStartDelay(index * 45L).setDuration(300L).start()\n            row.name.text = profile.name
             row.badge.text = profile.name.firstOrNull()?.uppercase() ?: "?"
             row.detail.text = "${profile.preset.label} · ${profile.model}"
             row.primaryTag.visibility = if (isPrimary) View.VISIBLE else View.GONE
